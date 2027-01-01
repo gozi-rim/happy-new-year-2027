@@ -37,27 +37,27 @@ export function YearFlip2027() {
     timersRef.current.push(
       setTimeout(() => {
         setPhase("swap");
-      }, 420)
+      }, 140)
     );
     timersRef.current.push(
       setTimeout(() => {
         setSparkShown(true);
-      }, 860)
+      }, 440)
     );
     timersRef.current.push(
       setTimeout(() => {
         setCapShown(true);
-      }, 940)
+      }, 500)
     );
     timersRef.current.push(
       setTimeout(() => {
         setPhase("done");
-      }, 1180)
+      }, 660)
     );
     timersRef.current.push(
       setTimeout(() => {
         setSparkShown(false);
-      }, 1260)
+      }, 760)
     );
   };
 
@@ -89,7 +89,7 @@ export function YearFlip2027() {
           <span
             className={`absolute inset-0 inline-block origin-bottom-left text-center ${
               phase === "swap"
-                ? "animate-[six-tumble_680ms_cubic-bezier(0.22,1,0.36,1)_both]"
+                ? "animate-[six-tumble_460ms_cubic-bezier(0.22,1,0.36,1)_both]"
                 : ""
             }`}
           >
@@ -102,7 +102,7 @@ export function YearFlip2027() {
           <span
             className={`absolute inset-0 inline-block origin-bottom text-center ${
               phase === "swap"
-                ? "animate-[seven-swing-in_740ms_var(--ease-snappy)_both]"
+                ? "animate-[seven-swing-in_500ms_var(--ease-snappy)_both]"
                 : ""
             }`}
           >
@@ -116,7 +116,7 @@ export function YearFlip2027() {
             viewBox="0 0 28 28"
             fill="none"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-[0.18em] -left-[0.16em] h-[0.22em] w-[0.22em] animate-[spark-pop_380ms_var(--ease-snappy)_both]"
+            className="pointer-events-none absolute -top-[0.18em] -left-[0.16em] h-[0.22em] w-[0.22em] animate-[spark-pop_300ms_var(--ease-snappy)_both]"
           >
             <line
               x1="14"
@@ -154,7 +154,7 @@ export function YearFlip2027() {
             viewBox="0 0 88 68"
             fill="none"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-[0.24em] -right-[0.19em] h-[0.42em] w-[0.56em] origin-bottom-left animate-[cap-bounce_460ms_var(--ease-snappy)_both]"
+            className="pointer-events-none absolute -top-[0.24em] -right-[0.19em] h-[0.42em] w-[0.56em] origin-bottom-left animate-[cap-bounce_340ms_var(--ease-snappy)_both]"
           >
             {/* Carbon in light mode, warm silver in dark mode */}
             <path
