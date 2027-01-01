@@ -13,7 +13,6 @@ import {
 import { useCelebration } from "@/components/celebration-canvas";
 import { Reveal } from "@/components/reveal";
 import {
-  buildContactHref,
   CONTACT_PLACEHOLDERS,
   CONTACT_PLATFORM_LABELS,
   contactPlatforms,
@@ -24,7 +23,7 @@ import {
   type FocusArea,
   type PartnerMatch,
 } from "@/lib/partner-match";
-import type { WishCategory, WishRecord } from "@/lib/wishes";
+import type { PublicWishRecord, WishCategory } from "@/lib/wishes";
 
 type FilterKey = WishCategory | "all" | "partners";
 
@@ -53,10 +52,10 @@ function formatDate(iso: string): string {
 export function WishWall({
   initialWishes,
 }: {
-  initialWishes: WishRecord[];
+  initialWishes: PublicWishRecord[];
 }) {
   const { celebrate } = useCelebration();
-  const [wishes, setWishes] = useState<WishRecord[]>(initialWishes);
+  const [wishes, setWishes] = useState<PublicWishRecord[]>(initialWishes);
   const [filter, setFilter] = useState<FilterKey>("all");
 
   const [name, setName] = useState("");
@@ -64,6 +63,7 @@ export function WishWall({
   const [category, setCategory] = useState<WishCategory>("self");
   const [customRecipient, setCustomRecipient] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
 
   const [openToPartner, setOpenToPartner] = useState(false);
   const [focusArea, setFocusArea] = useState<FocusArea>("building");
@@ -76,7 +76,16 @@ export function WishWall({
   const [successNote, setSuccessNote] = useState<string | null>(null);
 
   const [recentMatches, setRecentMatches] = useState<PartnerMatch[]>([]);
-  const [activePartner, setActivePartner] = useState<WishRecord | null>(null);
+  const [activePartner, setActivePartner] = useState<PublicWishRecord | null>(
+    null
+  );
+  const [revealedContact, setRevealedContact] = useState<{
+    contactPlatform: ContactPlatform;
+    contactHandle: string;
+    href: string | null;
+  } | null>(null);
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
   const [introCopied, setIntroCopied] = useState(false);
   const [handleCopied, setHandleCopied] = useState(false);
 
@@ -107,10 +116,42 @@ export function WishWall({
     return `Hey ${activePartner.name}, I saw your 2027 wish on 2027.gozirim.tech. Want to be accountability partners this year?`;
   }, [activePartner]);
 
-  const handleOpenPartnerModal = (wish: WishRecord) => {
+  const handleOpenPartnerModal = async (wish: PublicWishRecord) => {
     setIntroCopied(false);
     setHandleCopied(false);
+    setRevealedContact(null);
+    setContactError(null);
+    setContactLoading(true);
     setActivePartner(wish);
+
+    try {
+      const response = await fetch("/api/wishes/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wishId: wish.id }),
+      });
+      const payload = (await response.json()) as {
+        contactPlatform?: ContactPlatform;
+        contactHandle?: string;
+        href?: string | null;
+        error?: string;
+      };
+      if (!response.ok || !payload.contactPlatform || !payload.contactHandle) {
+        setContactError(
+          payload.error ?? "Contact details are unavailable right now."
+        );
+        return;
+      }
+      setRevealedContact({
+        contactPlatform: payload.contactPlatform,
+        contactHandle: payload.contactHandle,
+        href: payload.href ?? null,
+      });
+    } catch {
+      setContactError("Network error while loading contact details.");
+    } finally {
+      setContactLoading(false);
+    }
   };
 
   const handleCopyIntro = async () => {
@@ -150,6 +191,7 @@ export function WishWall({
           category,
           customRecipient: category === "custom" ? customRecipient : "",
           message,
+          website,
           openToPartner,
           ...(openToPartner
             ? { focusArea, contactPlatform, contactHandle }
@@ -158,10 +200,16 @@ export function WishWall({
       });
 
       const payload = (await response.json()) as {
-        wish?: WishRecord;
+        wish?: PublicWishRecord;
+        ignored?: boolean;
         error?: string;
         fieldErrors?: Record<string, string>;
       };
+
+      if (payload.ignored) {
+        setSuccessNote("Your wish is now on the 2027 wall.");
+        return;
+      }
 
       if (!response.ok || !payload.wish) {
         setFormError(
@@ -186,6 +234,7 @@ export function WishWall({
       setRole("");
       setCustomRecipient("");
       setMessage("");
+      setWebsite("");
       setOpenToPartner(false);
       setContactHandle("");
       setSuccessNote("Your wish is now on the 2027 wall.");
@@ -196,10 +245,6 @@ export function WishWall({
       setSubmitting(false);
     }
   };
-
-  const activeContactHref = activePartner
-    ? buildContactHref(activePartner.contactPlatform, activePartner.contactHandle)
-    : null;
 
   return (
     <section
@@ -268,6 +313,18 @@ export function WishWall({
               {message.length} / 280
             </span>
           </div>
+
+          {/* Invisible honeypot field for automated spam bots */}
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="sr-only"
+          />
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
@@ -422,8 +479,8 @@ export function WishWall({
                   Open to a 2027 accountability partner
                 </span>
                 <span className="block text-xs text-ink-muted">
-                  Match with people who share similar 2027 goals and share a way
-                  to connect.
+                  Your contact is hidden from the page and only revealed on
+                  click to people who open Connect.
                 </span>
               </span>
             </label>
@@ -719,26 +776,30 @@ export function WishWall({
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              {activeContactHref ? (
+              {contactLoading ? (
+                <span className="inline-flex min-h-[44px] items-center rounded-full border border-border-subtle bg-elevated px-5 text-sm font-medium text-ink-muted">
+                  Loading contact...
+                </span>
+              ) : contactError ? (
+                <span className="text-sm text-status-error">{contactError}</span>
+              ) : revealedContact?.href ? (
                 <a
-                  href={activeContactHref}
+                  href={revealedContact.href}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink transition-transform duration-150 ease-snappy hover:-translate-y-0.5 active:scale-[0.98]"
                 >
                   <span>
                     Reach out on{" "}
-                    {activePartner.contactPlatform
-                      ? CONTACT_PLATFORM_LABELS[activePartner.contactPlatform]
-                      : "contact"}
+                    {CONTACT_PLATFORM_LABELS[revealedContact.contactPlatform]}
                   </span>
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                 </a>
-              ) : activePartner.contactHandle ? (
+              ) : revealedContact?.contactHandle ? (
                 <button
                   type="button"
                   onClick={() =>
-                    handleCopyHandle(activePartner.contactHandle ?? "")
+                    handleCopyHandle(revealedContact.contactHandle)
                   }
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink transition-transform duration-150 ease-snappy active:scale-[0.98]"
                 >
@@ -750,7 +811,7 @@ export function WishWall({
                   <span>
                     {handleCopied
                       ? "Contact copied"
-                      : `Copy ${activePartner.contactHandle}`}
+                      : `Copy ${revealedContact.contactHandle}`}
                   </span>
                 </button>
               ) : null}

@@ -5,11 +5,13 @@ import crypto from "node:crypto";
 import { list, put } from "@vercel/blob";
 import { z } from "zod";
 import {
+  buildContactHref,
   contactPlatforms,
   focusAreas,
   type ContactPlatform,
   type FocusArea,
 } from "@/lib/partner-match";
+import { stripControlChars } from "@/lib/security";
 
 export const wishCategories = [
   "self",
@@ -20,40 +22,40 @@ export const wishCategories = [
 ] as const;
 export type WishCategory = (typeof wishCategories)[number];
 
+const cleanString = () => z.string().transform((v) => stripControlChars(v).trim());
+
 export const createWishSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Please enter at least 2 characters for your name.")
-      .max(50, "Name must be 50 characters or fewer."),
-    role: z
-      .string()
-      .trim()
-      .max(60, "Role or city must be 60 characters or fewer.")
+    name: cleanString()
+      .pipe(
+        z
+          .string()
+          .min(2, "Please enter at least 2 characters for your name.")
+          .max(50, "Name must be 50 characters or fewer.")
+      ),
+    role: cleanString()
+      .pipe(z.string().max(60, "Role or city must be 60 characters or fewer."))
       .optional()
       .default(""),
     category: z.enum(wishCategories, {
       message: "Please pick a valid category.",
     }),
-    customRecipient: z
-      .string()
-      .trim()
-      .max(40, "Recipient must be 40 characters or fewer.")
+    customRecipient: cleanString()
+      .pipe(z.string().max(40, "Recipient must be 40 characters or fewer."))
       .optional()
       .default(""),
-    message: z
-      .string()
-      .trim()
-      .min(6, "Please write a wish of at least 6 characters.")
-      .max(280, "Keep your wish to 280 characters or fewer."),
+    message: cleanString()
+      .pipe(
+        z
+          .string()
+          .min(6, "Please write a wish of at least 6 characters.")
+          .max(280, "Keep your wish to 280 characters or fewer.")
+      ),
     openToPartner: z.boolean().optional().default(false),
     focusArea: z.enum(focusAreas).optional(),
     contactPlatform: z.enum(contactPlatforms).optional(),
-    contactHandle: z
-      .string()
-      .trim()
-      .max(80, "Contact must be 80 characters or fewer.")
+    contactHandle: cleanString()
+      .pipe(z.string().max(80, "Contact must be 80 characters or fewer."))
       .optional()
       .default(""),
   })
@@ -86,6 +88,16 @@ export const createWishSchema = z
           path: ["contactHandle"],
           message: "Please enter your handle, email, or link.",
         });
+      } else if (
+        data.contactPlatform &&
+        buildContactHref(data.contactPlatform, data.contactHandle) === null
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["contactHandle"],
+          message:
+            "Please enter a valid handle, email, or phone number for that platform.",
+        });
       }
     }
   });
@@ -104,6 +116,14 @@ export interface WishRecord {
   focusArea?: FocusArea;
   contactPlatform?: ContactPlatform;
   contactHandle?: string;
+}
+
+export type PublicWishRecord = Omit<WishRecord, "contactHandle">;
+
+export function toPublicWish(wish: WishRecord): PublicWishRecord {
+  const { contactHandle: _hidden, ...publicFields } = wish;
+  void _hidden;
+  return publicFields;
 }
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -229,7 +249,7 @@ async function ensureLocalStore(): Promise<WishRecord[]> {
 export async function getWishes(): Promise<WishRecord[]> {
   if (hasBlobToken()) {
     try {
-      const { blobs } = await list({ prefix: "wishes/" });
+      const { blobs } = await list({ prefix: "wishes/", limit: 100 });
       const fetched = await Promise.all(
         blobs.map(async (blob) => {
           try {
@@ -247,13 +267,18 @@ export async function getWishes(): Promise<WishRecord[]> {
         merged.set(seed.id, normalizeWish(seed));
       }
       for (const item of fetched) {
-        if (item && typeof item.id === "string" && typeof item.message === "string") {
+        if (
+          item &&
+          typeof item.id === "string" &&
+          typeof item.message === "string"
+        ) {
           merged.set(item.id, normalizeWish(item));
         }
       }
 
       return Array.from(merged.values()).sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
     } catch {
       // Fall through to local/seed fallback if Blob list fails transiently
@@ -264,8 +289,19 @@ export async function getWishes(): Promise<WishRecord[]> {
   return [...wishes]
     .map(normalizeWish)
     .sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
+}
+
+export async function getPublicWishes(): Promise<PublicWishRecord[]> {
+  const wishes = await getWishes();
+  return wishes.map(toPublicWish);
+}
+
+export async function getWishById(id: string): Promise<WishRecord | null> {
+  const wishes = await getWishes();
+  return wishes.find((w) => w.id === id) ?? null;
 }
 
 export async function addWish(input: CreateWishInput): Promise<WishRecord> {

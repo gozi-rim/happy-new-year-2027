@@ -8,7 +8,7 @@ import { MonthIntentions } from "@/components/month-intentions";
 import { SiteFooter } from "@/components/site-footer";
 import { WishWall } from "@/components/wish-wall";
 import { decodeCardRoute } from "@/lib/share-card";
-import { getWishes } from "@/lib/wishes";
+import { getPublicWishes } from "@/lib/wishes";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +69,7 @@ export default async function PersonalizedCardPage({
   const { recipient: slug } = await params;
   const query = await searchParams;
   const card = decodeCardRoute(slug, query);
-  const initialWishes = await getWishes();
+  const initialWishes = await getPublicWishes();
 
   return (
     <CelebrationProvider>

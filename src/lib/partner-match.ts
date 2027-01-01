@@ -1,4 +1,4 @@
-import type { WishRecord } from "@/lib/wishes";
+import type { PublicWishRecord } from "@/lib/wishes";
 
 export const focusAreas = [
   "building",
@@ -150,14 +150,14 @@ export function buildContactHref(
 }
 
 export interface PartnerMatch {
-  wish: WishRecord;
+  wish: PublicWishRecord;
   score: number;
   reason: string;
 }
 
 export function findSimilarPartners(
-  target: WishRecord,
-  allWishes: WishRecord[],
+  target: PublicWishRecord,
+  allWishes: PublicWishRecord[],
   limit = 3
 ): PartnerMatch[] {
   const targetKeywords = extractKeywords(target.message);

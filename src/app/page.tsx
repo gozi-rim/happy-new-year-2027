@@ -9,7 +9,7 @@ import {
 import { MonthIntentions } from "@/components/month-intentions";
 import { SiteFooter } from "@/components/site-footer";
 import { WishWall } from "@/components/wish-wall";
-import { getWishes } from "@/lib/wishes";
+import { getPublicWishes } from "@/lib/wishes";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function HomePage({
   const stock: PaperStock =
     rawStock === "carbon" || rawStock === "linen" ? rawStock : "stone";
 
-  const initialWishes = await getWishes();
+  const initialWishes = await getPublicWishes();
 
   return (
     <CelebrationProvider>
