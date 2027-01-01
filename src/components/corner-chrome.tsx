@@ -33,6 +33,9 @@ export function CornerChrome() {
     }
   };
 
+  const glassPillClass =
+    "border border-[rgba(18,18,18,0.12)] bg-[rgba(255,255,255,0.68)] shadow-[0_8px_28px_rgba(18,18,18,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl backdrop-saturate-150 dark:border-[rgba(255,255,255,0.14)] dark:bg-[rgba(24,24,24,0.62)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)]";
+
   return (
     <>
       {/* Top-left anchor: Brand wordmark */}
@@ -40,7 +43,7 @@ export function CornerChrome() {
         href="https://gozirim.tech"
         target="_blank"
         rel="noreferrer"
-        className="fixed top-4 left-4 z-40 inline-flex min-h-[44px] items-center rounded-full border border-border-strong bg-surface px-4 font-display text-sm font-semibold tracking-[-0.03em] text-ink-primary shadow-[0_2px_12px_rgba(18,18,18,0.06)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.45)] transition-colors duration-150 ease-snappy hover:bg-elevated md:top-6 md:left-6"
+        className={`fixed top-4 left-4 z-40 inline-flex min-h-[44px] items-center rounded-full px-4 font-display text-sm font-semibold tracking-[-0.03em] text-ink-primary transition-colors duration-150 ease-snappy hover:bg-[rgba(239,239,237,0.82)] dark:hover:bg-[rgba(44,44,44,0.75)] md:top-6 md:left-6 ${glassPillClass}`}
         aria-label="Visit gozirim.tech"
       >
         gozirim.tech
@@ -51,22 +54,24 @@ export function CornerChrome() {
         aria-label="Primary sections"
         className="fixed top-4 right-4 z-40 flex items-center gap-2 md:top-6 md:right-6"
       >
-        <div className="hidden items-center gap-1 rounded-full border border-border-strong bg-surface p-1 shadow-[0_2px_12px_rgba(18,18,18,0.06)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.45)] md:flex">
+        <div
+          className={`hidden items-center gap-1 rounded-full p-1 md:flex ${glassPillClass}`}
+        >
           <a
             href="#letter"
-            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-elevated hover:text-ink-primary"
+            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] hover:text-ink-primary dark:hover:bg-[rgba(255,255,255,0.1)]"
           >
             Letter
           </a>
           <a
             href="#card-studio"
-            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-elevated hover:text-ink-primary"
+            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] hover:text-ink-primary dark:hover:bg-[rgba(255,255,255,0.1)]"
           >
             Card Studio
           </a>
           <a
             href="#wish-wall"
-            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-elevated hover:text-ink-primary"
+            className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] hover:text-ink-primary dark:hover:bg-[rgba(255,255,255,0.1)]"
           >
             Wish Wall
           </a>
@@ -76,7 +81,7 @@ export function CornerChrome() {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle color theme"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-ink-primary shadow-[0_2px_12px_rgba(18,18,18,0.06)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.45)] transition-transform duration-150 ease-snappy hover:bg-elevated active:scale-[0.98]"
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-primary transition-transform duration-150 ease-snappy hover:bg-[rgba(239,239,237,0.82)] active:scale-[0.98] dark:hover:bg-[rgba(44,44,44,0.75)] ${glassPillClass}`}
         >
           {mounted && isDark ? (
             <Sun className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -109,23 +114,23 @@ export function CornerChrome() {
       {/* Mobile floating bottom dock */}
       <nav
         aria-label="Mobile section navigation"
-        className="fixed right-3 bottom-3 left-3 z-40 flex items-center justify-between gap-1 rounded-full border border-border-strong bg-surface p-1.5 md:hidden"
+        className={`fixed right-3 bottom-3 left-3 z-40 flex items-center justify-between gap-1 rounded-full p-1.5 md:hidden ${glassPillClass}`}
       >
         <a
           href="#letter"
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-surface hover:text-ink-primary"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-primary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] dark:hover:bg-[rgba(255,255,255,0.1)]"
         >
           Letter
         </a>
         <a
           href="#card-studio"
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-surface hover:text-ink-primary"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-primary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] dark:hover:bg-[rgba(255,255,255,0.1)]"
         >
           Cards
         </a>
         <a
           href="#wish-wall"
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-snappy hover:bg-surface hover:text-ink-primary"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 text-xs font-medium text-ink-primary transition-colors duration-150 ease-snappy hover:bg-[rgba(18,18,18,0.07)] dark:hover:bg-[rgba(255,255,255,0.1)]"
         >
           Wishes
         </a>
