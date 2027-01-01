@@ -20,11 +20,11 @@ export const FOCUS_AREA_LABELS: Record<FocusArea, string> = {
 };
 
 export const contactPlatforms = [
-  "x",
-  "instagram",
-  "linkedin",
-  "email",
   "whatsapp",
+  "email",
+  "instagram",
+  "x",
+  "linkedin",
 ] as const;
 export type ContactPlatform = (typeof contactPlatforms)[number];
 
@@ -37,11 +37,11 @@ export const CONTACT_PLATFORM_LABELS: Record<ContactPlatform, string> = {
 };
 
 export const CONTACT_PLACEHOLDERS: Record<ContactPlatform, string> = {
-  x: "@username",
-  instagram: "@username",
-  linkedin: "linkedin.com/in/your-name",
+  whatsapp: "+234 801 234 5678",
   email: "you@example.com",
-  whatsapp: "2348012345678",
+  instagram: "@username",
+  x: "@username",
+  linkedin: "linkedin.com/in/your-name",
 };
 
 const STOP_WORDS = new Set([
@@ -106,7 +106,10 @@ export function buildContactHref(
   }
 
   if (platform === "whatsapp") {
-    const digits = handle.replace(/\D/g, "");
+    let digits = handle.replace(/\D/g, "");
+    if (digits.length === 11 && digits.startsWith("0")) {
+      digits = `234${digits.slice(1)}`;
+    }
     if (digits.length < 7 || digits.length > 15) return null;
     return `https://wa.me/${digits}`;
   }

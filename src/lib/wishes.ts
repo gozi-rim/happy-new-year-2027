@@ -44,6 +44,12 @@ export const createWishSchema = z
       .pipe(z.string().max(40, "Recipient must be 40 characters or fewer."))
       .optional()
       .default(""),
+    referredBy: cleanString()
+      .pipe(
+        z.string().max(40, "Community name must be 40 characters or fewer.")
+      )
+      .optional()
+      .default(""),
     message: cleanString()
       .pipe(
         z
@@ -110,12 +116,30 @@ export interface WishRecord {
   role: string;
   category: WishCategory;
   customRecipient?: string;
+  referredBy?: string;
   message: string;
   createdAt: string;
   openToPartner?: boolean;
   focusArea?: FocusArea;
   contactPlatform?: ContactPlatform;
   contactHandle?: string;
+}
+
+export function formatReferralLabel(raw: string): string {
+  const cleaned = stripControlChars(raw)
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+  if (!cleaned) return "";
+  return cleaned
+    .split(" ")
+    .map((word) =>
+      word === word.toLowerCase()
+        ? word.charAt(0).toUpperCase() + word.slice(1)
+        : word
+    )
+    .join(" ");
 }
 
 export type PublicWishRecord = Omit<WishRecord, "contactHandle">;
@@ -313,6 +337,7 @@ export async function addWish(input: CreateWishInput): Promise<WishRecord> {
     ...(input.category === "custom" && input.customRecipient
       ? { customRecipient: input.customRecipient }
       : {}),
+    ...(input.referredBy ? { referredBy: input.referredBy } : {}),
     message: input.message,
     createdAt: new Date().toISOString(),
     ...(input.openToPartner

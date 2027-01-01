@@ -8,7 +8,7 @@ import { MonthIntentions } from "@/components/month-intentions";
 import { SiteFooter } from "@/components/site-footer";
 import { WishWall } from "@/components/wish-wall";
 import { decodeCardRoute } from "@/lib/share-card";
-import { getPublicWishes } from "@/lib/wishes";
+import { formatReferralLabel, getPublicWishes } from "@/lib/wishes";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +69,13 @@ export default async function PersonalizedCardPage({
   const { recipient: slug } = await params;
   const query = await searchParams;
   const card = decodeCardRoute(slug, query);
+  const rawRef =
+    typeof query.ref === "string"
+      ? query.ref
+      : Array.isArray(query.ref) && typeof query.ref[0] === "string"
+      ? query.ref[0]
+      : "";
+  const initialRef = formatReferralLabel(rawRef);
   const initialWishes = await getPublicWishes();
 
   return (
@@ -87,7 +94,7 @@ export default async function PersonalizedCardPage({
           initialWish={card.customWish}
           initialStock={card.stock}
         />
-        <WishWall initialWishes={initialWishes} />
+        <WishWall initialWishes={initialWishes} initialRef={initialRef} />
       </main>
       <SiteFooter />
     </CelebrationProvider>

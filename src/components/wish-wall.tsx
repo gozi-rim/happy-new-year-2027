@@ -51,23 +51,30 @@ function formatDate(iso: string): string {
 
 export function WishWall({
   initialWishes,
+  initialRef = "",
 }: {
   initialWishes: PublicWishRecord[];
+  initialRef?: string;
 }) {
   const { celebrate } = useCelebration();
   const [wishes, setWishes] = useState<PublicWishRecord[]>(initialWishes);
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [activeCommunityFilter, setActiveCommunityFilter] = useState<
+    string | null
+  >(null);
 
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [category, setCategory] = useState<WishCategory>("self");
   const [customRecipient, setCustomRecipient] = useState("");
+  const [referredBy, setReferredBy] = useState(initialRef);
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
 
   const [openToPartner, setOpenToPartner] = useState(false);
   const [focusArea, setFocusArea] = useState<FocusArea>("building");
-  const [contactPlatform, setContactPlatform] = useState<ContactPlatform>("x");
+  const [contactPlatform, setContactPlatform] =
+    useState<ContactPlatform>("whatsapp");
   const [contactHandle, setContactHandle] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -101,10 +108,26 @@ export function WishWall({
   }, [activePartner]);
 
   const filteredWishes = useMemo(() => {
-    if (filter === "all") return wishes;
-    if (filter === "partners") return wishes.filter((w) => w.openToPartner);
-    return wishes.filter((w) => w.category === filter);
-  }, [wishes, filter]);
+    return wishes.filter((w) => {
+      if (
+        activeCommunityFilter &&
+        (w.referredBy ?? "").toLowerCase() !==
+          activeCommunityFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (filter === "all") return true;
+      if (filter === "partners") return Boolean(w.openToPartner);
+      return w.category === filter;
+    });
+  }, [wishes, filter, activeCommunityFilter]);
+
+  const referralCount = useMemo(() => {
+    if (!initialRef) return 0;
+    const target = initialRef.toLowerCase();
+    return wishes.filter((w) => (w.referredBy ?? "").toLowerCase() === target)
+      .length;
+  }, [wishes, initialRef]);
 
   const partnerMatchesInModal = useMemo(() => {
     if (!activePartner) return [];
@@ -190,6 +213,7 @@ export function WishWall({
           role,
           category,
           customRecipient: category === "custom" ? customRecipient : "",
+          referredBy,
           message,
           website,
           openToPartner,
@@ -233,6 +257,7 @@ export function WishWall({
       setName("");
       setRole("");
       setCustomRecipient("");
+      setReferredBy(initialRef);
       setMessage("");
       setWebsite("");
       setOpenToPartner(false);
@@ -298,6 +323,58 @@ export function WishWall({
         </div>
       </Reveal>
 
+      {/* Community referral banner when arriving via ?ref= */}
+      {initialRef && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-strong bg-surface px-5 py-3.5 animate-[panel-swap_220ms_var(--ease-snappy)_both]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-display font-semibold tracking-[-0.015em] text-ink-primary">
+              Referred via {initialRef}
+            </span>
+            <span className="text-ink-muted tabular-nums">
+              {referralCount} {referralCount === 1 ? "wish" : "wishes"} from{" "}
+              {initialRef}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setActiveCommunityFilter((prev) =>
+                prev && prev.toLowerCase() === initialRef.toLowerCase()
+                  ? null
+                  : initialRef
+              )
+            }
+            className={`inline-flex min-h-[38px] items-center rounded-full border px-4 text-xs font-medium transition-colors duration-150 ease-snappy ${
+              activeCommunityFilter?.toLowerCase() === initialRef.toLowerCase()
+                ? "border-accent bg-accent text-accent-ink"
+                : "border-border-strong bg-canvas text-ink-primary hover:bg-elevated"
+            }`}
+          >
+            {activeCommunityFilter?.toLowerCase() === initialRef.toLowerCase()
+              ? `Showing ${initialRef} · Show all`
+              : `Show only ${initialRef}`}
+          </button>
+        </div>
+      )}
+
+      {!initialRef && activeCommunityFilter && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-5 py-3 text-sm">
+          <span className="text-ink-secondary">
+            Filtering wishes from{" "}
+            <strong className="font-medium text-ink-primary">
+              {activeCommunityFilter}
+            </strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveCommunityFilter(null)}
+            className="inline-flex min-h-[36px] items-center rounded-full border border-border-strong bg-canvas px-3.5 text-xs font-medium text-ink-primary hover:bg-elevated"
+          >
+            Show all wishes
+          </button>
+        </div>
+      )}
+
       {/* Inline submission card */}
       <Reveal delayMs={60}>
         <form
@@ -326,7 +403,7 @@ export function WishWall({
             className="sr-only"
           />
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <label
                 htmlFor="wish-name"
@@ -400,6 +477,30 @@ export function WishWall({
                 <option value="general">General</option>
                 <option value="custom">Custom</option>
               </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="wish-referred-by"
+                className="block text-sm font-medium text-ink-primary"
+              >
+                Community / Referred by (optional)
+              </label>
+              <input
+                id="wish-referred-by"
+                name="referredBy"
+                type="text"
+                maxLength={40}
+                value={referredBy}
+                onChange={(e) => setReferredBy(e.target.value)}
+                placeholder="e.g. Javod"
+                className="min-h-[44px] w-full rounded-lg border border-border-strong bg-canvas px-3.5 text-base text-ink-primary placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus-ring"
+              />
+              {fieldErrors.referredBy && (
+                <p className="text-xs text-status-error">
+                  {fieldErrors.referredBy}
+                </p>
+              )}
             </div>
           </div>
 
@@ -682,15 +783,27 @@ export function WishWall({
                       <p className="truncate font-display text-sm font-semibold tracking-[-0.015em] text-ink-primary">
                         {item.name}
                       </p>
-                      {item.role ? (
-                        <p className="truncate text-xs text-ink-muted">
-                          {item.role}
-                        </p>
-                      ) : (
-                        <p className="text-xs text-ink-muted">
-                          {FILTER_LABELS[item.category]}
-                        </p>
-                      )}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
+                        <span className="truncate">
+                          {item.role || FILTER_LABELS[item.category]}
+                        </span>
+                        {item.referredBy && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveCommunityFilter((prev) =>
+                                prev?.toLowerCase() ===
+                                item.referredBy?.toLowerCase()
+                                  ? null
+                                  : item.referredBy ?? null
+                              )
+                            }
+                            className="shrink-0 underline decoration-border-strong underline-offset-2 transition-colors hover:text-ink-primary"
+                          >
+                            via {item.referredBy}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <span className="shrink-0 text-xs text-ink-muted tabular-nums">
                       {formatDate(item.createdAt)}

@@ -9,7 +9,7 @@ import {
 import { MonthIntentions } from "@/components/month-intentions";
 import { SiteFooter } from "@/components/site-footer";
 import { WishWall } from "@/components/wish-wall";
-import { getPublicWishes } from "@/lib/wishes";
+import { formatReferralLabel, getPublicWishes } from "@/lib/wishes";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +31,7 @@ export default async function HomePage({
   const rawStock = firstString(params.stock);
   const stock: PaperStock =
     rawStock === "carbon" || rawStock === "linen" ? rawStock : "stone";
+  const initialRef = formatReferralLabel(firstString(params.ref));
 
   const initialWishes = await getPublicWishes();
 
@@ -50,7 +51,7 @@ export default async function HomePage({
           initialWish={customWish}
           initialStock={stock}
         />
-        <WishWall initialWishes={initialWishes} />
+        <WishWall initialWishes={initialWishes} initialRef={initialRef} />
       </main>
       <SiteFooter />
     </CelebrationProvider>
