@@ -335,25 +335,26 @@ export function WishWall({
               {initialRef}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              setActiveCommunityFilter((prev) =>
-                prev && prev.toLowerCase() === initialRef.toLowerCase()
-                  ? null
-                  : initialRef
-              )
-            }
-            className={`inline-flex min-h-[38px] items-center rounded-full border px-4 text-xs font-medium transition-colors duration-150 ease-snappy ${
-              activeCommunityFilter?.toLowerCase() === initialRef.toLowerCase()
-                ? "border-accent bg-accent text-accent-ink"
-                : "border-border-strong bg-canvas text-ink-primary hover:bg-elevated"
-            }`}
-          >
-            {activeCommunityFilter?.toLowerCase() === initialRef.toLowerCase()
-              ? `Showing ${initialRef} · Show all`
-              : `Show only ${initialRef}`}
-          </button>
+          {activeCommunityFilter?.toLowerCase() === initialRef.toLowerCase() ? (
+            <div className="flex items-center gap-3 text-sm">
+              <span className="text-ink-muted">Showing {initialRef} only</span>
+              <button
+                type="button"
+                onClick={() => setActiveCommunityFilter(null)}
+                className="min-h-[36px] cursor-pointer text-sm font-medium text-ink-primary underline decoration-border-strong underline-offset-4 transition-colors duration-150 ease-snappy hover:decoration-ink-primary"
+              >
+                Show all
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveCommunityFilter(initialRef)}
+              className="min-h-[36px] cursor-pointer text-sm font-medium text-ink-primary underline decoration-border-strong underline-offset-4 transition-colors duration-150 ease-snappy hover:decoration-ink-primary"
+            >
+              Show only {initialRef}
+            </button>
+          )}
         </div>
       )}
 
@@ -368,9 +369,9 @@ export function WishWall({
           <button
             type="button"
             onClick={() => setActiveCommunityFilter(null)}
-            className="inline-flex min-h-[36px] items-center rounded-full border border-border-strong bg-canvas px-3.5 text-xs font-medium text-ink-primary hover:bg-elevated"
+            className="min-h-[36px] cursor-pointer text-sm font-medium text-ink-primary underline decoration-border-strong underline-offset-4 transition-colors duration-150 ease-snappy hover:decoration-ink-primary"
           >
-            Show all wishes
+            Show all
           </button>
         </div>
       )}
