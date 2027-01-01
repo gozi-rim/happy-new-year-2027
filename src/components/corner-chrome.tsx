@@ -34,7 +34,7 @@ export function CornerChrome() {
   };
 
   const glassPillClass =
-    "border border-[rgba(18,18,18,0.12)] bg-[rgba(255,255,255,0.68)] shadow-[0_8px_28px_rgba(18,18,18,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl backdrop-saturate-150 dark:border-[rgba(255,255,255,0.14)] dark:bg-[rgba(24,24,24,0.62)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)]";
+    "border border-[rgba(18,18,18,0.12)] bg-[rgba(247,247,245,0.48)] shadow-[0_8px_28px_rgba(18,18,18,0.07),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md backdrop-saturate-150 dark:border-[rgba(255,255,255,0.16)] dark:bg-[rgba(24,24,24,0.46)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.14)]";
 
   return (
     <>
@@ -96,7 +96,7 @@ export function CornerChrome() {
         <button
           type="button"
           onClick={() => celebrate()}
-          className="group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong bg-surface px-4 text-sm font-medium text-ink-primary transition-all duration-150 ease-snappy hover:-translate-y-0.5 hover:bg-elevated active:scale-[0.98]"
+          className={`group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-medium text-ink-primary transition-all duration-150 ease-snappy hover:-translate-y-0.5 hover:bg-[rgba(239,239,237,0.7)] active:scale-[0.98] dark:hover:bg-[rgba(44,44,44,0.65)] ${glassPillClass}`}
         >
           <Sparkles
             className="h-4 w-4 transition-transform duration-200 ease-snappy group-hover:rotate-12 group-hover:scale-110"

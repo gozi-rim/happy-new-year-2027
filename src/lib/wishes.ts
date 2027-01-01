@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { list, put } from "@vercel/blob";
 import { z } from "zod";
 
 export const wishCategories = [
@@ -128,7 +129,18 @@ const SEED_WISHES: WishRecord[] = [
   },
 ];
 
-async function ensureStore(): Promise<WishRecord[]> {
+function normalizeWish(item: WishRecord): WishRecord {
+  const legacyCategory = String(item.category);
+  const normalizedCategory: WishCategory =
+    legacyCategory === "builders" ? "self" : item.category;
+  return { ...item, category: normalizedCategory };
+}
+
+function hasBlobToken(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+async function ensureLocalStore(): Promise<WishRecord[]> {
   try {
     const raw = await readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as unknown;
@@ -160,22 +172,48 @@ async function ensureStore(): Promise<WishRecord[]> {
 }
 
 export async function getWishes(): Promise<WishRecord[]> {
-  const wishes = await ensureStore();
+  if (hasBlobToken()) {
+    try {
+      const { blobs } = await list({ prefix: "wishes/" });
+      const fetched = await Promise.all(
+        blobs.map(async (blob) => {
+          try {
+            const res = await fetch(blob.url, { cache: "no-store" });
+            if (!res.ok) return null;
+            return (await res.json()) as WishRecord;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      const merged = new Map<string, WishRecord>();
+      for (const seed of SEED_WISHES) {
+        merged.set(seed.id, normalizeWish(seed));
+      }
+      for (const item of fetched) {
+        if (item && typeof item.id === "string" && typeof item.message === "string") {
+          merged.set(item.id, normalizeWish(item));
+        }
+      }
+
+      return Array.from(merged.values()).sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    } catch {
+      // Fall through to local/seed fallback if Blob list fails transiently
+    }
+  }
+
+  const wishes = await ensureLocalStore();
   return [...wishes]
-    .map((item) => {
-      const legacyCategory = String(item.category);
-      const normalizedCategory: WishCategory =
-        legacyCategory === "builders" ? "self" : item.category;
-      return { ...item, category: normalizedCategory };
-    })
+    .map(normalizeWish)
     .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 }
 
 export async function addWish(input: CreateWishInput): Promise<WishRecord> {
-  const existing = await ensureStore();
   const nextWish: WishRecord = {
     id: `wish-${crypto.randomUUID().slice(0, 8)}`,
     name: input.name,
@@ -188,6 +226,20 @@ export async function addWish(input: CreateWishInput): Promise<WishRecord> {
     createdAt: new Date().toISOString(),
   };
 
+  if (hasBlobToken()) {
+    await put(
+      `wishes/${Date.now()}-${nextWish.id}.json`,
+      JSON.stringify(nextWish),
+      {
+        access: "public",
+        addRandomSuffix: false,
+        contentType: "application/json",
+      }
+    );
+    return nextWish;
+  }
+
+  const existing = await ensureLocalStore();
   const updated = [nextWish, ...existing];
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(DATA_FILE, JSON.stringify(updated, null, 2), "utf8");

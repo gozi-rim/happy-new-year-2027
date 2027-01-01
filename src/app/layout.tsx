@@ -17,14 +17,30 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://2027.gozirim.tech"),
   title: "Happy New Year 2027 | gozirim.tech",
   description:
-    "A warm New Year 2027 greeting, monthly craft calendar, keepsake card studio, and wish wall from Blessed Onyenaucheya (Gozirim) in Port Harcourt.",
+    "A warm New Year 2027 greeting, monthly craft calendar, keepsake card studio, and wish wall from Blessed Onyenaucheya (Gozirim).",
   openGraph: {
     title: "Happy New Year 2027 | gozirim.tech",
     description:
       "Send a custom 2027 keepsake card, browse the monthly craft calendar, and sign the New Year wish wall.",
     type: "website",
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "Happy New Year 2027 | gozirim.tech",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Happy New Year 2027 | gozirim.tech",
+    description:
+      "Send a custom 2027 keepsake card and sign the New Year wish wall.",
+    images: ["/api/og"],
   },
 };
 

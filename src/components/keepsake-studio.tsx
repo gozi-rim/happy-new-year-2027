@@ -4,8 +4,13 @@ import React, { useMemo, useState } from "react";
 import { Check, Copy, Download, PenLine } from "lucide-react";
 import { useCelebration } from "@/components/celebration-canvas";
 import { Reveal } from "@/components/reveal";
+import {
+  encodeCardSharePath,
+  QUICK_WISHES,
+  type PaperStock,
+} from "@/lib/share-card";
 
-export type PaperStock = "stone" | "carbon" | "linen";
+export type { PaperStock };
 
 interface StockConfig {
   id: PaperStock;
@@ -55,13 +60,6 @@ const PAPER_STOCKS: Record<PaperStock, StockConfig> = {
   },
 };
 
-const QUICK_WISHES = [
-  "here is to a great 2027",
-  "steady health and clear days",
-  "fewer bugs, deeper calm",
-  "open doors and good company",
-];
-
 function wrapCanvasText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -109,20 +107,17 @@ export function KeepsakeStudio({
   const headlineSender = sender.trim() || "Gozirim";
   const headlineWish = wish.trim() || "here is to a great 2027";
 
+  const sharePath = useMemo(
+    () => encodeCardSharePath({ recipient, sender, wish, stock }),
+    [recipient, sender, wish, stock]
+  );
+
   const shareUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    if (recipient.trim()) params.set("to", recipient.trim());
-    if (sender.trim()) params.set("from", sender.trim());
-    if (wish.trim()) params.set("wish", wish.trim());
-    if (stock !== "stone") params.set("stock", stock);
-    const query = params.toString();
     if (typeof window === "undefined") {
-      return query ? `/?${query}` : "/";
+      return `https://2027.gozirim.tech${sharePath}`;
     }
-    return query
-      ? `${window.location.origin}/?${query}`
-      : window.location.origin;
-  }, [recipient, sender, wish, stock]);
+    return `${window.location.origin}${sharePath}`;
+  }, [sharePath]);
 
   const handleCopyLink = async () => {
     try {
@@ -414,6 +409,10 @@ export function KeepsakeStudio({
               <span>Sign the Wish Wall</span>
             </a>
           </div>
+
+          <p className="truncate text-xs text-ink-muted tabular-nums">
+            Share link: <span className="text-ink-secondary">2027.gozirim.tech{sharePath}</span>
+          </p>
         </Reveal>
       </div>
     </section>
