@@ -1,5 +1,17 @@
 [
   {
+    "id": "seed-2027-gozirim",
+    "name": "Blessed Onyenaucheya",
+    "role": "Product Engineer, Port Harcourt",
+    "category": "self",
+    "message": "Building clean software, staying consistent with my craft, and checking in with fellow builders throughout 2027.",
+    "createdAt": "2027-01-01T10:15:00.000Z",
+    "openToPartner": true,
+    "focusArea": "building",
+    "contactPlatform": "x",
+    "contactHandle": "@goziriminc"
+  },
+  {
     "id": "seed-2027-06",
     "name": "Sade Bello",
     "role": "Product Researcher, Ibadan",

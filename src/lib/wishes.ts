@@ -4,6 +4,12 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { list, put } from "@vercel/blob";
 import { z } from "zod";
+import {
+  contactPlatforms,
+  focusAreas,
+  type ContactPlatform,
+  type FocusArea,
+} from "@/lib/partner-match";
 
 export const wishCategories = [
   "self",
@@ -41,6 +47,15 @@ export const createWishSchema = z
       .trim()
       .min(6, "Please write a wish of at least 6 characters.")
       .max(280, "Keep your wish to 280 characters or fewer."),
+    openToPartner: z.boolean().optional().default(false),
+    focusArea: z.enum(focusAreas).optional(),
+    contactPlatform: z.enum(contactPlatforms).optional(),
+    contactHandle: z
+      .string()
+      .trim()
+      .max(80, "Contact must be 80 characters or fewer.")
+      .optional()
+      .default(""),
   })
   .superRefine((data, ctx) => {
     if (data.category === "custom" && data.customRecipient.length < 2) {
@@ -49,6 +64,29 @@ export const createWishSchema = z
         path: ["customRecipient"],
         message: "Please enter who this note is for.",
       });
+    }
+    if (data.openToPartner) {
+      if (!data.focusArea) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["focusArea"],
+          message: "Please pick a 2027 focus area so we can match you.",
+        });
+      }
+      if (!data.contactPlatform) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["contactPlatform"],
+          message: "Please choose how a partner can reach you.",
+        });
+      }
+      if (data.contactHandle.length < 2) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["contactHandle"],
+          message: "Please enter your handle, email, or link.",
+        });
+      }
     }
   });
 
@@ -62,6 +100,10 @@ export interface WishRecord {
   customRecipient?: string;
   message: string;
   createdAt: string;
+  openToPartner?: boolean;
+  focusArea?: FocusArea;
+  contactPlatform?: ContactPlatform;
+  contactHandle?: string;
 }
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -73,6 +115,19 @@ const DATA_FILE =
     : LOCAL_DATA_FILE;
 
 const SEED_WISHES: WishRecord[] = [
+  {
+    id: "seed-2027-gozirim",
+    name: "Blessed Onyenaucheya",
+    role: "Product Engineer, Port Harcourt",
+    category: "self",
+    message:
+      "Building clean software, staying consistent with my craft, and checking in with fellow builders throughout 2027.",
+    createdAt: "2027-01-01T10:15:00.000Z",
+    openToPartner: true,
+    focusArea: "building",
+    contactPlatform: "x",
+    contactHandle: "@goziriminc",
+  },
   {
     id: "seed-2027-01",
     name: "Tomiwa Adeyemi",
@@ -224,6 +279,14 @@ export async function addWish(input: CreateWishInput): Promise<WishRecord> {
       : {}),
     message: input.message,
     createdAt: new Date().toISOString(),
+    ...(input.openToPartner
+      ? {
+          openToPartner: true,
+          focusArea: input.focusArea,
+          contactPlatform: input.contactPlatform,
+          contactHandle: input.contactHandle,
+        }
+      : {}),
   };
 
   if (hasBlobToken()) {
