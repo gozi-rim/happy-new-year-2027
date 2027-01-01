@@ -125,6 +125,17 @@ export interface WishRecord {
   contactHandle?: string;
 }
 
+const REFERRAL_ALIASES: Record<string, string> = {
+  jullians: "Jullians",
+  julirose: "Julirose (Jullians)",
+  "julirose jullians": "Julirose (Jullians)",
+  gln: "GLN (Jullians)",
+  "gln jullians": "GLN (Jullians)",
+  housenest: "House Nest (Jullians)",
+  "house nest": "House Nest (Jullians)",
+  "house nest jullians": "House Nest (Jullians)",
+};
+
 export function formatReferralLabel(raw: string): string {
   const cleaned = stripControlChars(raw)
     .replace(/[-_]+/g, " ")
@@ -132,6 +143,10 @@ export function formatReferralLabel(raw: string): string {
     .trim()
     .slice(0, 40);
   if (!cleaned) return "";
+
+  const alias = REFERRAL_ALIASES[cleaned.toLowerCase()];
+  if (alias) return alias;
+
   return cleaned
     .split(" ")
     .map((word) =>
