@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Schibsted_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
@@ -73,6 +74,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-canvas text-ink-primary antialiased">
         {children}
+        <Analytics />
       </body>
     </html>
   );
