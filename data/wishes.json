@@ -1,0 +1,50 @@
+[
+  {
+    "id": "seed-2027-06",
+    "name": "Sade Bello",
+    "role": "Product Researcher, Ibadan",
+    "category": "general",
+    "message": "Happy New Year to everyone reading this. Take one quiet step each week toward the life and craft you actually want.",
+    "createdAt": "2027-01-01T09:40:00.000Z"
+  },
+  {
+    "id": "seed-2027-05",
+    "name": "David Kamau",
+    "role": "Hardware Systems, Nairobi",
+    "category": "self",
+    "message": "May your boards power up on the first revision and your curiosity stay sharp through every prototype in 2027.",
+    "createdAt": "2027-01-01T08:15:00.000Z"
+  },
+  {
+    "id": "seed-2027-04",
+    "name": "Hannah Patel",
+    "role": "Design Lead, London",
+    "category": "self",
+    "message": "Here is to clear typography, honest interfaces, and teams that care about the small interactions nobody writes a ticket for.",
+    "createdAt": "2027-01-01T06:45:00.000Z"
+  },
+  {
+    "id": "seed-2027-03",
+    "name": "Nnamdi & Ngozi",
+    "role": "Abuja",
+    "category": "family",
+    "message": "Praying for peace at home, wisdom in every decision, and joy that stays long after the January greetings quiet down.",
+    "createdAt": "2027-01-01T03:12:00.000Z"
+  },
+  {
+    "id": "seed-2027-02",
+    "name": "Chisom Okafor",
+    "role": "Port Harcourt",
+    "category": "friends",
+    "message": "May this year bring steady health, open doors, and unhurried weekends with the people who make life worth building for.",
+    "createdAt": "2027-01-01T01:24:00.000Z"
+  },
+  {
+    "id": "seed-2027-01",
+    "name": "Tomiwa Adeyemi",
+    "role": "Frontend Engineer, Lagos",
+    "category": "self",
+    "message": "Wishing everyone shipping software in 2027 fewer late-night regressions, calmer sprints, and products people genuinely enjoy opening.",
+    "createdAt": "2027-01-01T00:08:00.000Z"
+  }
+]
