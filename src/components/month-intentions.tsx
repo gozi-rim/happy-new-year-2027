@@ -240,9 +240,6 @@ export function MonthIntentions() {
                 <h3 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary">
                   {active.full} 2027
                 </h3>
-                <span className="text-sm font-medium text-ink-muted tabular-nums">
-                  {active.num} / 12
-                </span>
               </div>
 
               <div className="mt-5 space-y-4">

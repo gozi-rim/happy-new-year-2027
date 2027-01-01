@@ -557,7 +557,7 @@ export function WishWall({
 
           {/* Opt-in accountability partner pairing */}
           <div className="mt-5 rounded-lg border border-border-subtle bg-canvas p-4">
-            <label className="flex cursor-pointer items-start gap-3">
+            <label className="flex cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 checked={openToPartner}
@@ -574,16 +574,10 @@ export function WishWall({
                     });
                   }
                 }}
-                className="mt-1 h-4 w-4 rounded border-border-strong accent-[var(--accent-solid)]"
+                className="h-4 w-4 rounded border-border-strong accent-[var(--accent-solid)]"
               />
-              <span className="space-y-0.5">
-                <span className="block text-sm font-medium text-ink-primary">
-                  Open to a 2027 accountability partner
-                </span>
-                <span className="block text-xs text-ink-muted">
-                  Your contact is hidden from the page and only revealed on
-                  click to people who open Connect.
-                </span>
+              <span className="text-sm font-medium text-ink-primary">
+                Open to a 2027 accountability partner
               </span>
             </label>
 

@@ -211,17 +211,16 @@ export function KeepsakeStudio({
       id="card-studio"
       className="mx-auto w-full max-w-6xl border-t border-border-subtle px-5 py-16 sm:px-8 md:py-24"
     >
-      <Reveal className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <Reveal className="mb-10 flex flex-col gap-3">
         <div className="space-y-2">
           <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
             Keepsake Card Studio
           </h2>
           <p className="max-w-[56ch] text-base text-ink-secondary">
             Compose a minimal 2027 greeting card in the gozirim.tech style. Copy
-            a personalized link or save a high-resolution PNG.
+            a personalized link or save it as an image.
           </p>
         </div>
-        <span className="text-sm text-ink-muted tabular-nums">1200 × 630 PNG</span>
       </Reveal>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -398,7 +397,7 @@ export function KeepsakeStudio({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-strong bg-transparent px-5 text-sm font-medium text-ink-primary transition-all duration-150 ease-snappy hover:bg-elevated active:scale-[0.98] disabled:opacity-60"
             >
               <Download className="h-4 w-4" strokeWidth={1.75} />
-              <span>{downloading ? "Saving..." : "Download PNG"}</span>
+              <span>{downloading ? "Saving..." : "Download Card"}</span>
             </button>
 
             <a
