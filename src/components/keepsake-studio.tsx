@@ -408,10 +408,6 @@ export function KeepsakeStudio({
               <span>Sign the Wish Wall</span>
             </a>
           </div>
-
-          <p className="truncate text-xs text-ink-muted tabular-nums">
-            Share link: <span className="text-ink-secondary">2027.gozirim.tech{sharePath}</span>
-          </p>
         </Reveal>
       </div>
     </section>
