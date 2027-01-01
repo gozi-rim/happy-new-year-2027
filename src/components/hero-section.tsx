@@ -23,7 +23,7 @@ export function HeroSection({
   const displayRecipient = recipient?.trim() ?? "";
   const displaySender = sender?.trim() || "Blessed Onyenaucheya (Gozirim)";
   const displayWish =
-    customWish?.trim() || "may 2027 build well";
+    customWish?.trim() || "here is to a great 2027";
 
   return (
     <section

@@ -56,7 +56,7 @@ const PAPER_STOCKS: Record<PaperStock, StockConfig> = {
 };
 
 const QUICK_WISHES = [
-  "may 2027 build well",
+  "here is to a great 2027",
   "steady health and clear days",
   "fewer bugs, deeper calm",
   "open doors and good company",
@@ -97,7 +97,7 @@ export function KeepsakeStudio({
   const { celebrate } = useCelebration();
   const [recipient, setRecipient] = useState(initialRecipient);
   const [sender, setSender] = useState(initialSender || "Gozirim");
-  const [wish, setWish] = useState(initialWish || "may 2027 build well");
+  const [wish, setWish] = useState(initialWish || "here is to a great 2027");
   const [stock, setStock] = useState<PaperStock>(
     initialStock in PAPER_STOCKS ? initialStock : "stone"
   );
@@ -107,7 +107,7 @@ export function KeepsakeStudio({
   const activeStock = PAPER_STOCKS[stock];
   const headlineRecipient = recipient.trim() || "Friend";
   const headlineSender = sender.trim() || "Gozirim";
-  const headlineWish = wish.trim() || "may 2027 build well";
+  const headlineWish = wish.trim() || "here is to a great 2027";
 
   const shareUrl = useMemo(() => {
     const params = new URLSearchParams();
@@ -281,7 +281,7 @@ export function KeepsakeStudio({
               maxLength={90}
               value={wish}
               onChange={(e) => setWish(e.target.value)}
-              placeholder="may 2027 build well"
+              placeholder="here is to a great 2027"
               className="w-full resize-none rounded-lg border border-border-strong bg-canvas px-3.5 py-2.5 text-base text-ink-primary placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus-ring"
             />
             <div className="flex flex-wrap gap-1.5 pt-1">
