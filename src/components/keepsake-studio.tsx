@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, PenLine } from "lucide-react";
 import { useCelebration } from "@/components/celebration-canvas";
 import { Reveal } from "@/components/reveal";
@@ -101,6 +101,17 @@ export function KeepsakeStudio({
   );
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [cardDate, setCardDate] = useState("January 2027");
+
+  useEffect(() => {
+    setCardDate(
+      new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }).format(new Date())
+    );
+  }, []);
 
   const activeStock = PAPER_STOCKS[stock];
   const headlineRecipient = recipient.trim() || "Friend";
@@ -151,7 +162,7 @@ export function KeepsakeStudio({
       // Top metadata row
       ctx.fillStyle = activeStock.muted;
       ctx.font = "500 20px 'DM Sans', system-ui, sans-serif";
-      ctx.fillText("JANUARY 1, 2027", 80, 102);
+      ctx.fillText(cardDate.toUpperCase(), 80, 102);
 
       const yearText = "2027";
       ctx.font = "600 92px 'Schibsted Grotesk', system-ui, sans-serif";
@@ -344,7 +355,7 @@ export function KeepsakeStudio({
                 className="text-xs font-medium tracking-[0.06em] uppercase tabular-nums"
                 style={{ color: activeStock.muted }}
               >
-                January 1, 2027
+                {cardDate}
               </span>
               <span className="font-display text-4xl leading-none font-semibold tracking-[-0.05em] tabular-nums sm:text-5xl">
                 2027

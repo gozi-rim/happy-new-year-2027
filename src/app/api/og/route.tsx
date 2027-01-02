@@ -44,6 +44,12 @@ export async function GET(request: NextRequest) {
   const heading = rawTo ? `Happy New Year, ${rawTo}` : "Happy New Year";
   const wish = rawWish || "here is to a great 2027";
   const sender = rawFrom || "Gozirim";
+  const displayDate = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  }).format(new Date());
 
   return new ImageResponse(
     (
@@ -88,7 +94,7 @@ export async function GET(request: NextRequest) {
                 textTransform: "uppercase",
               }}
             >
-              January 1, 2027
+              {displayDate}
             </div>
             <div
               style={{
